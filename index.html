@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Simulador de registro de pacientes</title>
+    <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body>
     <h1>Simulador de registro de pacientes</h1>
@@ -13,6 +14,45 @@
       mediante datos ingresados por el usuario, consultar pacientes ingresados y
       buscar paciente por nombre
     </p>
+
+    <section id="selection">
+      <button id="register">Registrar Pacientes</button>
+      <button id="show">Mostrar Pacientes</button>
+      <button id="search">Buscar Paciente</button>
+    </section>
+
+    <section id="content-selected">
+      <!-- formulario de registro -->
+      <div id="register-form" class="hidden">
+        <form id="form-registro">
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" required />
+
+          <label for="edad">Edad</label>
+          <input type="number" id="edad" required />
+
+          <label for="os">Obra Social</label>
+          <input type="text" id="os" />
+
+          <div id="mensaje-error"></div>
+
+          <button type="submit">Registrar</button>
+        </form>
+      </div>
+
+      <!-- para mostrar los pacientes -->
+      <div id="showed-content" class="hidden"></div>
+
+      <!-- formulario de búsqueda -->
+      <div id="search-form" class="hidden">
+        <form id="form-busqueda">
+          <label for="nombre-buscado">Nombre buscado</label>
+          <input type="text" id="nombre-buscado" required />
+
+          <button type="submit">Buscar</button>
+        </form>
+      </div>
+    </section>
 
     <script src="./js/script.js"></script>
   </body>
