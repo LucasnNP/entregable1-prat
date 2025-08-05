@@ -1,87 +1,161 @@
-//declaración de array para almacenar pacientes
-const pacientes = [];
+//obtención de las referencias a los elementos del DOM
+//botones
+const btnRegister = document.getElementById("register");
+const btnShow = document.getElementById("show");
+const btnSearch = document.getElementById("search");
 
-//creación de la función para registrar el paciente
-function registrarPacientes() {
-  let nombre = prompt("Ingrese el nombre del paciente");
-  let edad = prompt("Ingrese la edad del paciente");
-  let obraSocial = prompt(
-    "Ingrese la obra social del paciente (en caso de no tener escriba 'ninguna')"
+//secciones
+const sectionRegister = document.getElementById("register-form");
+const sectionShow = document.getElementById("showed-content");
+const sectionSearch = document.getElementById("search-form");
+
+//formularios
+const formRegistro = document.getElementById("form-registro");
+const formBusqueda = document.getElementById("form-busqueda");
+
+//mensajes error
+const mensajeError = document.getElementById("mensaje-error");
+
+//iniciar localStorage vacío u obteber pacientes desde el mismo
+let pacientes = JSON.parse(localStorage.getItem("pacientes")) || [];
+
+//Función para ocultar las secciones
+function ocultarSecciones() {
+  sectionRegister.classList.add("hidden");
+  sectionShow.classList.add("hidden");
+  sectionSearch.classList.add("hidden");
+}
+
+//Mostrar sección según el boton seleccionado
+btnRegister.addEventListener("click", () => {
+  ocultarSecciones();
+  sectionRegister.classList.remove("hidden");
+});
+
+btnShow.addEventListener("click", () => {
+  ocultarSecciones();
+  sectionShow.classList.remove("hidden");
+  mostrarPacientes();
+});
+
+btnSearch.addEventListener("click", () => {
+  ocultarSecciones();
+  sectionSearch.classList.remove("hidden");
+});
+
+//Registrar pacientes con validaciones
+formRegistro.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const nombre = document.getElementById("nombre").value.trim();
+  const edad = parseInt(document.getElementById("edad").value);
+  const obraSocial = document.getElementById("os").value.trim().toLowerCase();
+
+  //Para limpiar mensajes anteriores
+  mensajeError.textContent = "";
+  mensajeError.innerHTML = "";
+  mensajeError.classList.remove("success");
+  mensajeError.classList.remove("error");
+
+  const errores = [];
+
+  //validación para nombre, al menos 3 caracteres
+  if (nombre.length < 3) {
+    errores.push("El nombre debe tener al menos 3 letras");
+  }
+
+  //validación de edad (se cionsiderará un rango válido entre 0 y 110 años)
+  if (isNaN(edad) || edad < 0 || edad > 110) {
+    errores.push("La edad debe ser un número válido entre 0 y 110");
+  }
+
+  //permitir duplicado si cambian edad u os
+  const yaExiste = pacientes.some(
+    (p) =>
+      p.nombre.toLowerCase() === nombre.toLowerCase() &&
+      p.edad === edad &&
+      p.obraSocial === obraSocial
   );
 
-  if (nombre && edad) {
-    const paciente = {
-      nombre: nombre.trim(),
-      edad: parseInt(edad),
-      obraSocial: obraSocial.trim().toLowerCase(),
-    };
-
-    pacientes.push(paciente);
-    alert("Paciente ingresado con éxito:\n" + nombre + " - " + edad + " años");
-  } else {
-    alert("Datos incompletos. Registro cancelado.");
+  if (yaExiste) {
+    errores.push("Ese paciente ya está registrado con los mismos datos");
   }
-}
 
-//creación de la función para mostrar pacientes
+  //mostrar errores si existen
+  if (errores.length > 0) {
+    mensajeError.classList.add("error");
+    mensajeError.innerHTML = errores.map((e) => `<p>${e}</p>`).join("");
+    return;
+  }
+
+  const nuevoPaciente = { nombre, edad, obraSocial };
+  pacientes.push(nuevoPaciente);
+  localStorage.setItem("pacientes", JSON.stringify(pacientes));
+
+  formRegistro.reset(); //para limpiar el formulario
+  mensajeError.classList.add("success");
+  mensajeError.textContent = "Paciente registrado con éxito";
+});
+
+//Mostrar pacientes
 function mostrarPacientes() {
+  sectionShow.innerHTML = ""; //Para limpiar el contenido previo
+
   if (pacientes.length === 0) {
-    console.log("No hay pacientes registrados");
-  } else {
-    console.log("Listado de pacientes:");
-    for (let i = 0; i < pacientes.length; i++) {
-      let paciente = pacientes[i];
-      console.log(
-        `${i + 1}.  ${paciente.nombre} - ${paciente.edad} años - Obra Social: ${
-          paciente.obraSocial
-        }`
-      );
-    }
+    sectionShow.innerHTML = "<p>No hay pacientes registrados.<p>";
+    return;
   }
+
+  const lista = document.createElement("ul");
+
+  pacientes.forEach((paciente, index) => {
+    const item = document.createElement("li");
+    item.textContent = `${index + 1}. ${paciente.nombre} - ${
+      paciente.edad
+    } años - Obra Social: ${paciente.obraSocial || "ninguna"}`;
+    lista.appendChild(item);
+  });
+
+  sectionShow.appendChild(lista);
 }
 
-//creación de la función para buscar un paciente
-function buscarPaciente() {
-  let nombreBuscado = prompt("Ingrese el nombre del paciente a buscar:");
-  let pacienteEncontrado = null;
+//Busar paciente por nombre
+formBusqueda.addEventListener("submit", (e) => {
+  e.preventDefault();
 
-  for (let i = 0; i < pacientes.length; i++) {
-    if (pacientes[i].nombre.toLowerCase() === nombreBuscado.toLowerCase()) {
-      pacienteEncontrado = pacientes[i];
-      break;
-    }
+  const mensajeBusqueda = document.getElementById("mensaje-busqueda");
+
+  //Para limpiar mensajes anteriores
+  mensajeBusqueda.textContent = "";
+  mensajeBusqueda.innerHTML = "";
+  mensajeBusqueda.classList.remove("success");
+  mensajeBusqueda.classList.remove("error");
+
+  if (pacientes.length === 0) {
+    mensajeBusqueda.classList.add("error"),
+      (mensajeBusqueda.innerHTML = "<p>Aún no hay pacientes registrados</p>");
+    return;
   }
+
+  const nombreBuscado = document
+    .getElementById("nombre-buscado")
+    .value.trim()
+    .toLowerCase();
+
+  const pacienteEncontrado = pacientes.find(
+    (p) => p.nombre.toLowerCase() === nombreBuscado
+  );
 
   if (pacienteEncontrado) {
-    alert(
-      `Paciente encontrado:\nNombre: ${pacienteEncontrado.nombre}\nEdad: ${pacienteEncontrado.edad}\nObra Social: ${pacienteEncontrado.obraSocial}`
-    );
+    mensajeBusqueda.classList.add("success");
+    mensajeBusqueda.innerHTML = `<p><strong>Paciente encontrado:</Strong></p>
+   <p>Nombre: ${pacienteEncontrado.nombre}</P>
+   <p>Edad: ${pacienteEncontrado.edad}</p>
+   <p>Obra Social: ${pacienteEncontrado.obraSocial || "ninguna"}</p>`;
   } else {
-    alert("Paciente no encontrado.");
+    mensajeBusqueda.classList.add("error");
+    mensajeBusqueda.innerHTML = "<p>Paciente no encontrado</p>";
   }
-}
 
-//creación de la función para menú principal
-function menu() {
-  let opcion;
-
-  do {
-    opcion = prompt(
-      "Seleccione una opción (ingrese el número de la opción deseada):\n1 - Registrar paciente.\n2 - Mostrar pacientes.\n3 - Buscar paciente.\n4 - Salir"
-    );
-
-    if (opcion === "1") {
-      registrarPacientes();
-    } else if (opcion === "2") {
-      mostrarPacientes();
-    } else if (opcion === "3") {
-      buscarPaciente();
-    } else if (opcion === "4") {
-      alert("Gracias por usar el simulador.");
-    } else {
-      alert("Opción inválida.");
-    }
-  } while (opcion !== "4");
-}
-
-menu();
+  formBusqueda.reset();
+});
