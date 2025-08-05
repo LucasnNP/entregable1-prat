@@ -51,22 +51,22 @@ formRegistro.addEventListener("submit", (e) => {
   const edad = parseInt(document.getElementById("edad").value);
   const obraSocial = document.getElementById("os").value.trim().toLowerCase();
 
-  //Limpiar mensajes anteriores
+  //Para limpiar mensajes anteriores
   mensajeError.textContent = "";
   mensajeError.innerHTML = "";
-  mensajeError.classList.remove("succes");
+  mensajeError.classList.remove("success");
   mensajeError.classList.remove("error");
 
   const errores = [];
 
   //validación para nombre, al menos 3 caracteres
   if (nombre.length < 3) {
-    errores, push("El nombre debe tener al menos 3 letras");
+    errores.push("El nombre debe tener al menos 3 letras");
   }
 
   //validación de edad (se cionsiderará un rango válido entre 0 y 110 años)
   if (isNaN(edad) || edad < 0 || edad > 110) {
-    errores.push("La edad debe ser un número válido entre O y 110");
+    errores.push("La edad debe ser un número válido entre 0 y 110");
   }
 
   //permitir duplicado si cambian edad u os
@@ -93,7 +93,7 @@ formRegistro.addEventListener("submit", (e) => {
   localStorage.setItem("pacientes", JSON.stringify(pacientes));
 
   formRegistro.reset(); //para limpiar el formulario
-  mensajeError.classList.add("succes");
+  mensajeError.classList.add("success");
   mensajeError.textContent = "Paciente registrado con éxito";
 });
 
@@ -123,6 +123,20 @@ function mostrarPacientes() {
 formBusqueda.addEventListener("submit", (e) => {
   e.preventDefault();
 
+  const mensajeBusqueda = document.getElementById("mensaje-busqueda");
+
+  //Para limpiar mensajes anteriores
+  mensajeBusqueda.textContent = "";
+  mensajeBusqueda.innerHTML = "";
+  mensajeBusqueda.classList.remove("success");
+  mensajeBusqueda.classList.remove("error");
+
+  if (pacientes.length === 0) {
+    mensajeBusqueda.classList.add("error"),
+      (mensajeBusqueda.innerHTML = "<p>Aún no hay pacientes registrados</p>");
+    return;
+  }
+
   const nombreBuscado = document
     .getElementById("nombre-buscado")
     .value.trim()
@@ -133,13 +147,14 @@ formBusqueda.addEventListener("submit", (e) => {
   );
 
   if (pacienteEncontrado) {
-    alert(
-      `Paciente encontrado:\nNombre: ${pacienteEncontrado.nombre}\nEdad: ${
-        pacienteEncontrado.edad
-      }\nObra Social: ${pacienteEncontrado.obraSocial || "ninguna"}`
-    );
+    mensajeBusqueda.classList.add("success");
+    mensajeBusqueda.innerHTML = `<p><strong>Paciente encontrado:</Strong></p>
+   <p>Nombre: ${pacienteEncontrado.nombre}</P>
+   <p>Edad: ${pacienteEncontrado.edad}</p>
+   <p>Obra Social: ${pacienteEncontrado.obraSocial || "ninguna"}</p>`;
   } else {
-    alert("Paciente no encontrado");
+    mensajeBusqueda.classList.add("error");
+    mensajeBusqueda.innerHTML = "<p>Paciente no encontrado</p>";
   }
 
   formBusqueda.reset();
